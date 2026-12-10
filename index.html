@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus</title>
+  <style>
+    body {
+      background: #0f0f0f; color: #fff; font-family: -apple-system, sans-serif;
+      display: flex; flex-direction: column; justify-content: center;
+      align-items: center; height: 100vh; margin: 0; text-align: center; padding: 20px;
+    }
+    h1 { font-size: 1.8rem; margin-bottom: 10px; }
+    p { color: #a0a0a0; max-width: 300px; line-height: 1.5; }
+    #timer { font-size: 3rem; font-weight: bold; margin: 30px 0; color: #ff453a; }
+  </style>
+</head>
+<body>
+  <h1>Pause.</h1>
+  <p>Est-ce que tu as vraiment besoin d'ouvrir cette application maintenant ?</p>
+  <div id="timer">30</div>
+  <p id="status">Respire pendant 30 secondes avant de décider.</p>
+
+  <script>
+    let timeLeft = 30;
+    const timerEl = document.getElementById('timer');
+    const statusEl = document.getElementById('status');
+    const countdown = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(countdown);
+        timerEl.style.color = '#32d74b';
+        statusEl.textContent = "Temps écoulé. Si tu veux vraiment y aller, retourne sur l'app.";
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
