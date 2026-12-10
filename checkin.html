@@ -3,282 +3,191 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alter Ego — Check-in</title>
+  <title>Alter Ego</title>
   <style>
     :root {
-      --bg: #09090b;
-      --card: #121216;
-      --border: #24242b;
-      --text: #f4f4f5;
-      --muted: #8e8e98;
+      --bg: #070709;
+      --surface: #111115;
+      --surface-hover: #17171d;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(50, 215, 75, 0.45);
+      --text: #f5f5f7;
+      --muted: #86868b;
       --accent: #32d74b;
-      --accent-dim: rgba(50, 215, 75, 0.12);
+      --accent-glow: rgba(50, 215, 75, 0.16);
       --warn: #ffd60a;
       --danger: #ff453a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #111814 0%, var(--bg) 45%);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 36px 20px;
-    }
-    .container { width: 100%; max-width: 520px; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-dim);
-      padding: 6px 12px;
-      border-radius: 99px;
-    }
-    .streak { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
-    .streak span { color: var(--text); font-weight: 800; }
-    h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 6px; }
-    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; line-height: 1.4; }
-    .score-banner {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .score-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-    .score-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .score-number { font-size: 2rem; font-weight: 800; color: var(--danger); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
       padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    /* Navigation Tabs */
+    .nav {
+      display: flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .nav button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav button.active {
+      background: #222228;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    /* Header & Ring */
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
       margin-bottom: 16px;
     }
-    .label {
-      display: block;
-      font-size: 0.8rem;
+    .hero-text h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.3px; }
+    .hero-text p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .badges { display: flex; gap: 8px; margin-top: 10px; }
+    .pill {
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
     }
-    .pillar {
+    .pill.green { background: var(--accent-glow); color: var(--accent); }
+
+    .ring-wrap { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 68px; height: 68px; }
+    .ring-bg { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 6; }
+    .ring-prog {
+      fill: none;
+      stroke: var(--danger);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 176;
+      stroke-dashoffset: 176;
+      transition: stroke-dashoffset 0.35s ease, stroke 0.35s ease;
+    }
+    .ring-val {
+      position: absolute;
+      inset: 0;
       display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 12px 14px;
-      background: #18181d;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* Cards & Checklist */
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin: 18px 0 8px 4px;
+    }
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid transparent;
+      margin-bottom: 8px;
       cursor: pointer;
-      margin-bottom: 10px;
+      transition: 0.15s;
       user-select: none;
     }
-    .pillar:last-child { margin-bottom: 0; }
-    .pillar.priority { border-color: rgba(50, 215, 75, 0.35); }
-    .pillar input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
-    .pillar-title { font-size: 0.95rem; font-weight: 600; display: block; }
-    .pillar-desc { font-size: 0.8rem; color: var(--muted); display: block; margin-top: 2px; }
+    .task:last-child { margin-bottom: 0; }
+    .task:hover { background: var(--surface-hover); }
+    .task.checked {
+      background: rgba(50, 215, 75, 0.06);
+      border-color: var(--border-active);
+    }
+    .task input { display: none; }
+    .checkbox-ui {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #3a3a42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: 0.15s;
+    }
+    .task.checked .checkbox-ui {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .checkbox-ui::after {
+      content: "✓";
+      color: #000;
+      font-weight: 900;
+      font-size: 13px;
+      opacity: 0;
+    }
+    .task.checked .checkbox-ui::after { opacity: 1; }
+    .task-info { flex: 1; }
+    .task-title { font-size: 13.5px; font-weight: 600; display: block; }
+    .task-sub { font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; }
+    .pts-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+    .task.checked .pts-badge { background: var(--accent-glow); color: var(--accent); }
+
+    /* Inputs */
     input[type="text"], textarea {
       width: 100%;
-      background: #18181d;
+      background: rgba(0,0,0,0.35);
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text);
       font-family: inherit;
-      font-size: 0.92rem;
-      padding: 12px;
+      font-size: 13.5px;
+      padding: 11px 12px;
       outline: none;
+      transition: border-color 0.2s;
     }
-    textarea { resize: vertical; min-height: 70px; }
-    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
-    button.submit {
-      width: 100%;
-      background: var(--accent);
-      color: #000;
-      border: none;
-      border-radius: 12px;
-      padding: 15px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-    .error-msg {
-      color: var(--danger);
-      font-size: 0.85rem;
-      margin-top: 10px;
-      text-align: center;
-      display: none;
-    }
-    .history-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin: 28px 0 12px;
-    }
-    .entry {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-    }
-    .entry-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; }
-    .entry-date { color: var(--muted); }
-    .entry-score { font-weight: 800; }
-    .entry-biz { font-size: 0.92rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
-    .entry-text { font-size: 0.85rem; color: var(--muted); }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div class="badge">Check-in Alter Ego</div>
-      <div class="streak">Série : <span id="streakCount">0</span> j</div>
-    </header>
-
-    <h1>Pense à Tim.</h1>
-    <p class="subtitle">Si on filmait ta journée en silence, verrait-on quelqu'un qui veut vraiment réussir ?</p>
-
-    <div class="score-banner">
-      <div>
-        <div class="score-label">Score d'exécution du jour</div>
-        <div class="score-sub">Minimum 75/100 pour valider la journée</div>
-      </div>
-      <div class="score-number" id="liveScore">0/100</div>
-    </div>
-
-    <div class="card">
-      <label class="label">1. Exécution quotidienne</label>
-      <label class="pillar priority">
-        <input type="checkbox" class="check" data-pts="40" onchange="updateScore()">
-        <div>
-          <span class="pillar-title">Business : 1 brique concrète livrée (+40 pts)</span>
-          <span class="pillar-desc">Code, produit, offre ou prospection réelle (pas juste réfléchir).</span>
-        </div>
-      </label>
-      <label class="pillar">
-        <input type="checkbox" class="check" data-pts="25" onchange="updateScore()">
-        <div>
-          <span class="pillar-title">Cours : Bloc de travail profond validé (+25 pts)</span>
-          <span class="pillar-desc">Révisions, exos ou fiches traités sans distraction.</span>
-        </div>
-      </label>
-      <label class="pillar">
-        <input type="checkbox" class="check" data-pts="25" onchange="updateScore()">
-        <div>
-          <span class="pillar-title">Physique : Entraînement & nutrition tenus (+25 pts)</span>
-          <span class="pillar-desc">Séance ou récup respectée + protéines et calories dans les clous.</span>
-        </div>
-      </label>
-      <label class="pillar">
-        <input type="checkbox" class="check" data-pts="10" onchange="updateScore()">
-        <div>
-          <span class="pillar-title">Discipline : Zéro fuite sur les applis inutiles (+10 pts)</span>
-          <span class="pillar-desc">Aucun contournement du bloqueur aujourd'hui.</span>
-        </div>
-      </label>
-    </div>
-
-    <div class="card">
-      <label class="label">2. Preuve Business du jour (obligatoire si coché)</label>
-      <input type="text" id="bizInput" placeholder="Ex : Codé la page de vente / Contacté 5 prospects...">
-    </div>
-
-    <div class="card">
-      <label class="label">3. Priorité n°1 dès demain matin</label>
-      <textarea id="nextInput" placeholder="La première action que tu exécutes demain avant toute distraction..."></textarea>
-    </div>
-
-    <button class="submit" onclick="saveEntry()">Verrouiller ma journée</button>
-    <div class="error-msg" id="errorMsg">Écris ta preuve business concrète avant de valider.</div>
-
-    <div class="history-title">Journal d'exécution</div>
-    <div id="historyList"></div>
-  </div>
-
-  <script>
-    function getScore() {
-      let total = 0;
-      document.querySelectorAll('.check:checked').forEach(c => total += parseInt(c.dataset.pts));
-      return total;
-    }
-
-    function updateScore() {
-      const score = getScore();
-      const el = document.getElementById('liveScore');
-      el.textContent = score + '/100';
-      el.style.color = score >= 75 ? '#32d74b' : (score >= 50 ? '#ffd60a' : '#ff453a');
-    }
-
-    function loadHistory() {
-      const logs = JSON.parse(localStorage.getItem('alterEgoV2') || '[]');
-      let streak = 0;
-      for (let i = 0; i < logs.length; i++) {
-        if (logs[i].score >= 75) streak++;
-        else break;
-      }
-      document.getElementById('streakCount').textContent = streak;
-
-      document.getElementById('historyList').innerHTML = logs.slice(0, 7).map(item => `
-        <div class="entry">
-          <div class="entry-top">
-            <span class="entry-date">${item.date}</span>
-            <span class="entry-score" style="color:${item.score >= 75 ? '#32d74b' : '#ff453a'}">${item.score}/100</span>
-          </div>
-          <div class="entry-biz">Business : ${item.biz || 'Aucune brique livrée'}</div>
-          <div class="entry-text">Cap demain : ${item.next || 'Non défini'}</div>
-        </div>
-      `).join('');
-    }
-
-    function saveEntry() {
-      const bizChecked = document.querySelector('.check[data-pts="40"]').checked;
-      const bizText = document.getElementById('bizInput').value.trim();
-      const errorEl = document.getElementById('errorMsg');
-
-      if (bizChecked && bizText.length < 4) {
-        errorEl.style.display = 'block';
-        return;
-      }
-      errorEl.style.display = 'none';
-
-      const logs = JSON.parse(localStorage.getItem('alterEgoV2') || '[]');
-      const today = new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-
-      logs.unshift({
-        date: today,
-        score: getScore(),
-        biz: bizText,
-        next: document.getElementById('nextInput').value.trim()
-      });
-      localStorage.setItem('alterEgoV2', JSON.stringify(logs));
-
-      document.getElementById('bizInput').value = '';
-      document.getElementById('nextInput').value = '';
-      document.querySelectorAll('.check').forEach(c => c.checked = false);
-      updateScore();
-      loadHistory();
-    }
-
-    loadHistory();
-  </script>
-</body>
-</html>
+    textarea { resize: vertical; min-height: 68px; margin-top: 8px; }
+    
