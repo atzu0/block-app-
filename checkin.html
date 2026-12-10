@@ -190,4 +190,414 @@
       transition: border-color 0.2s;
     }
     textarea { resize: vertical; min-height: 68px; margin-top: 8px; }
-    
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn-primary:active { transform: scale(0.99); }
+    .toast {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* History / Review View */
+    .hidden { display: none; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.25rem; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-date { font-weight: 700; font-size: 13.5px; text-transform: capitalize; }
+    .log-score { font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 99px; }
+    .log-row { font-size: 13px; margin-bottom: 6px; line-height: 1.45; }
+    .log-row span { color: var(--muted); font-weight: 600; }
+    .log-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+    .mini-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(50, 215, 75, 0.12);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .feedback-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .feedback-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--warn);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .feedback-input {
+      width: 100%;
+      background: rgba(255, 214, 10, 0.05);
+      border: 1px solid rgba(255, 214, 10, 0.2);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 12.5px;
+      padding: 8px 10px;
+      font-family: inherit;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+    .btn-ghost {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--surface-hover); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="nav">
+      <button id="tabToday" class="active" onclick="switchTab('today')">Aujourd'hui</button>
+      <button id="tabHistory" onclick="switchTab('history')">Journal & Feedback (<span id="countBadge">0</span>)</button>
+    </div>
+
+    <!-- VUE 1 : CHECK-IN DU JOUR -->
+    <div id="viewToday">
+      <div class="hero">
+        <div class="hero-text">
+          <h1>Pense à Tim.</h1>
+          <p id="todayDateLabel">Bilan d'exécution</p>
+          <div class="badges">
+            <span class="pill green">🔥 Série : <span id="streakVal">0</span>j</span>
+            <span class="pill">Seuil : 75%</span>
+          </div>
+        </div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="28"></circle>
+            <circle class="ring-prog" id="ringProg" cx="32" cy="32" r="28"></circle>
+          </svg>
+          <div class="ring-val" id="ringText">0%</div>
+        </div>
+      </div>
+
+      <div class="section-title">Piliers non-négociables</div>
+      <div class="card">
+        <label class="task" onclick="toggleTask(this)">
+          <input type="checkbox" data-pts="40" data-name="Business">
+          <div class="checkbox-ui"></div>
+          <div class="task-info">
+            <span class="task-title">Business : 1 brique concrète livrée</span>
+            <span class="task-sub">Code, offre, prospection ou test réel (pas juste réfléchir)</span>
+          </div>
+          <span class="pts-badge">+40</span>
+        </label>
+
+        <label class="task" onclick="toggleTask(this)">
+          <input type="checkbox" data-pts="25" data-name="Cours">
+          <div class="checkbox-ui"></div>
+          <div class="task-info">
+            <span class="task-title">Cours : Bloc Deep Work validé</span>
+            <span class="task-sub">Révisions, exos ou fiches traités sans distraction</span>
+          </div>
+          <span class="pts-badge">+25</span>
+        </label>
+
+        <label class="task" onclick="toggleTask(this)">
+          <input type="checkbox" data-pts="25" data-name="Physique">
+          <div class="checkbox-ui"></div>
+          <div class="task-info">
+            <span class="task-title">Physique : Séance & diète respectées</span>
+            <span class="task-sub">Entraînement/récup + total protéines et calories tenus</span>
+          </div>
+          <span class="pts-badge">+25</span>
+        </label>
+
+        <label class="task" onclick="toggleTask(this)">
+          <input type="checkbox" data-pts="10" data-name="Discipline">
+          <div class="checkbox-ui"></div>
+          <div class="task-info">
+            <span class="task-title">Focus : Zéro fuite sur les applis inutiles</span>
+            <span class="task-sub">Aucun contournement du bloqueur aujourd'hui</span>
+          </div>
+          <span class="pts-badge">+10</span>
+        </label>
+      </div>
+
+      <div class="section-title">Preuve & Cap</div>
+      <div class="card">
+        <input type="text" id="bizInput" placeholder="Preuve Business du jour (obligatoire si coché)...">
+        <textarea id="nextInput" placeholder="Priorité n°1 dès demain matin + auto-critique à chaud..."></textarea>
+      </div>
+
+      <button class="btn-primary" onclick="saveDay()">Enregistrer ma journée</button>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <!-- VUE 2 : JOURNAL & FEEDBACK -->
+    <div id="viewHistory" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statAvg">0%</div>
+          <div class="stat-lbl">Score moyen</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statDays">0</div>
+          <div class="stat-lbl">Jours enregistrés</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statBiz">0</div>
+          <div class="stat-lbl">Briques Business</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn-ghost" onclick="exportLogs()">📋 Copier tout l'historique</button>
+      </div>
+
+      <div id="logsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'alterEgoJournalV3';
+
+    function getLogs() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function setLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function formatTodayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function formatDisplayDate(isoStr) {
+      const d = new Date(isoStr + 'T12:00:00');
+      return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    document.getElementById('todayDateLabel').textContent = formatDisplayDate(formatTodayISO());
+
+    function toggleTask(labelEl) {
+      const cb = labelEl.querySelector('input');
+      setTimeout(() => {
+        labelEl.classList.toggle('checked', cb.checked);
+        updateRing();
+      }, 0);
+    }
+
+    function getCurrentScore() {
+      let total = 0;
+      document.querySelectorAll('.task input:checked').forEach(cb => total += parseInt(cb.dataset.pts));
+      return total;
+    }
+
+    function updateRing() {
+      const score = getCurrentScore();
+      const offset = 176 - (176 * score) / 100;
+      const ring = document.getElementById('ringProg');
+      const text = document.getElementById('ringText');
+      ring.style.strokeDashoffset = offset;
+      text.textContent = score + '%';
+      const color = score >= 75 ? '#32d74b' : (score >= 50 ? '#ffd60a' : '#ff453a');
+      ring.style.stroke = color;
+      text.style.color = color;
+    }
+
+    function switchTab(tab) {
+      document.getElementById('viewToday').classList.toggle('hidden', tab !== 'today');
+      document.getElementById('viewHistory').classList.toggle('hidden', tab !== 'history');
+      document.getElementById('tabToday').classList.toggle('active', tab === 'today');
+      document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+      if (tab === 'history') renderHistory();
+    }
+
+    function showToast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.style.color = isErr ? '#ff453a' : '#32d74b';
+      t.textContent = msg;
+      setTimeout(() => { t.textContent = ''; }, 3000);
+    }
+
+    function saveDay() {
+      const bizChecked = document.querySelector('input[data-name="Business"]').checked;
+      const bizText = document.getElementById('bizInput').value.trim();
+
+      if (bizChecked && bizText.length < 3) {
+        showToast('Écris ta preuve business avant de valider.', true);
+        return;
+      }
+
+      const checkedNames = [];
+      document.querySelectorAll('.task input:checked').forEach(cb => checkedNames.push(cb.dataset.name));
+
+      const logs = getLogs();
+      const todayISO = formatTodayISO();
+      const existingIndex = logs.findIndex(l => l.iso === todayISO);
+
+      const entry = {
+        iso: todayISO,
+        dateLabel: formatDisplayDate(todayISO),
+        score: getCurrentScore(),
+        pillars: checkedNames,
+        biz: bizText,
+        next: document.getElementById('nextInput').value.trim(),
+        feedback: existingIndex >= 0 ? (logs[existingIndex].feedback || '') : ''
+      };
+
+      if (existingIndex >= 0) {
+        logs[existingIndex] = entry;
+      } else {
+        logs.unshift(entry);
+      }
+
+      setLogs(logs);
+      refreshStats();
+      showToast('Journée enregistrée dans ton journal ✓');
+    }
+
+    function updateFeedback(iso, value) {
+      const logs = getLogs();
+      const item = logs.find(l => l.iso === iso);
+      if (item) {
+        item.feedback = value;
+        setLogs(logs);
+      }
+    }
+
+    function refreshStats() {
+      const logs = getLogs();
+      document.getElementById('countBadge').textContent = logs.length;
+
+      let streak = 0;
+      for (let l of logs) {
+        if (l.score >= 75) streak++;
+        else break;
+      }
+      document.getElementById('streakVal').textContent = streak;
+
+      if (logs.length > 0) {
+        const avg = Math.round(logs.reduce((acc, l) => acc + l.score, 0) / logs.length);
+        const bizCount = logs.filter(l => l.pillars.includes('Business')).length;
+        document.getElementById('statAvg').textContent = avg + '%';
+        document.getElementById('statDays').textContent = logs.length;
+        document.getElementById('statBiz').textContent = bizCount;
+      }
+    }
+
+    function renderHistory() {
+      refreshStats();
+      const logs = getLogs();
+      const container = document.getElementById('logsContainer');
+
+      if (logs.length === 0) {
+        container.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:30px;">Aucune journée enregistrée pour le moment.</div>';
+        return;
+      }
+
+      container.innerHTML = logs.map(item => {
+        const color = item.score >= 75 ? '#32d74b' : (item.score >= 50 ? '#ffd60a' : '#ff453a');
+        const bg = item.score >= 75 ? 'rgba(50,215,75,0.14)' : 'rgba(255,69,58,0.14)';
+        return `
+          <div class="log-card">
+            <div class="log-header">
+              <span class="log-date">${item.dateLabel}</span>
+              <span class="log-score" style="color:${color};background:${bg}">${item.score}/100</span>
+            </div>
+            <div class="log-tags">
+              ${item.pillars.map(p => `<span class="mini-tag">✓ ${p}</span>`).join('') || '<span style="font-size:12px;color:var(--muted)">Aucun pilier validé</span>'}
+            </div>
+            <div class="log-row"><span>Business :</span> ${item.biz || '—'}</div>
+            <div class="log-row"><span>Cap / Note :</span> ${item.next || '—'}</div>
+            <div class="feedback-box">
+              <label>Feedback & Rétrospection (auto-sauvegardé)</label>
+              <input type="text" class="feedback-input"
+                value="${(item.feedback || '').replace(/"/g, '&quot;')}"
+                placeholder="Note ce qui t'a freiné ou ce que tu retiens de ce jour..."
+                oninput="updateFeedback('${item.iso}', this.value)">
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportLogs() {
+      const logs = getLogs();
+      if (!logs.length) return;
+      const text = logs.map(l =>
+        `[${l.dateLabel}] Score: ${l.score}/100 | Piliers: ${l.pillars.join(', ') || 'Aucun'}\n- Business: ${l.biz || '—'}\n- Cap: ${l.next || '—'}\n- Feedback: ${l.feedback || '—'}`
+      ).join('\n\n');
+      navigator.clipboard.writeText(text);
+      alert('Tout ton historique a été copié dans le presse-papiers !');
+    }
+
+    // Pré-remplir si déjà enregistré aujourd'hui
+    (function initToday() {
+      refreshStats();
+      const todayEntry = getLogs().find(l => l.iso === formatTodayISO());
+      if (todayEntry) {
+        document.querySelectorAll('.task').forEach(lbl => {
+          const cb = lbl.querySelector('input');
+          if (todayEntry.pillars.includes(cb.dataset.name)) {
+            cb.checked = true;
+            lbl.classList.add('checked');
+          }
+        });
+        document.getElementById('bizInput').value = todayEntry.biz || '';
+        document.getElementById('nextInput').value = todayEntry.next || '';
+        updateRing();
+      }
+    })();
+  </script>
+</body>
+</html>
